@@ -61,6 +61,9 @@ class FakePlatformOps implements PlatformOps {
   @override
   final String assetName;
 
+  @override
+  bool get defersDeletion => false;
+
   /// What [getEnvVariable] returns for every name, unless overridden by a
   /// specific entry in [envOverrides].
   final String? fakeEnvValue;
@@ -82,6 +85,10 @@ class FakePlatformOps implements PlatformOps {
   Future<void> expandArchive(String archivePath, String destDir) async {
     calls.add('expandArchive($archivePath, $destDir)');
     if (expandArchiveError != null) throw expandArchiveError!;
+    // The upgrade verifies <staging>/bin/<binary> before installing.
+    final binary = File('$destDir/bin/$binaryName');
+    binary.parent.createSync(recursive: true);
+    binary.writeAsStringSync('');
   }
 
   @override
